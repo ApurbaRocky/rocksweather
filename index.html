@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RockWeather — Live Weather Forecast</title>
+  <meta name="description" content="RockWeather provides live weather conditions, hourly forecasts and 5-day weather forecasts for locations around the world." />
+  <meta name="keywords" content="weather, live weather, forecast, hourly forecast, 5 day forecast, OpenWeather, RockWeather" />
+  <meta name="author" content="RockWeather" />
+  <meta name="theme-color" content="#0a1a33" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="RockWeather — Live Weather Forecast" />
+  <meta property="og:description" content="RockWeather provides live weather conditions, hourly forecasts and 5-day weather forecasts for locations around the world." />
+  <meta property="og:site_name" content="RockWeather" />
+  <meta property="og:image" content="assets/favicon.svg" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="RockWeather — Live Weather Forecast" />
+  <meta name="twitter:description" content="Live Weather. Anywhere. Anytime." />
+  <meta name="twitter:image" content="assets/favicon.svg" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="apple-touch-icon" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ======= Weather background layers ======= -->
+  <div class="weather-bg" id="weatherBg" aria-hidden="true">
+    <div class="bg-sun"></div>
+    <div class="bg-stars"></div>
+    <div class="bg-clouds">
+      <span class="cloud cloud-1"></span>
+      <span class="cloud cloud-2"></span>
+      <span class="cloud cloud-3"></span>
+    </div>
+    <div class="bg-rain"></div>
+    <div class="bg-snow"></div>
+    <div class="bg-gradient"></div>
+  </div>
+
+  <!-- ======= Toast / notifications ======= -->
+  <div class="toast" id="toast" role="alert" aria-live="polite">
+    <span class="toast-icon" id="toastIcon" aria-hidden="true"></span>
+    <span class="toast-message" id="toastMessage"></span>
+    <button class="toast-close" id="toastClose" aria-label="Dismiss notification">&times;</button>
+  </div>
+
+  <!-- ======= Header ======= -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="#home" aria-label="RockWeather home">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="34" height="34" role="img" aria-label="RockWeather cloud logo">
+            <defs>
+              <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#7fd6ff"/>
+                <stop offset="100%" stop-color="#38bdf8"/>
+              </linearGradient>
+            </defs>
+            <circle cx="41" cy="23" r="10" fill="#ffd66b"/>
+            <path d="M13 42c0-6.5 5.5-11.5 12-11.5 3 0 5.8 1.1 8 3 2.4-1.4 5.1-2.1 7.9-2.1 7.5 0 13 6 13 13.6v1H13v-4z" fill="url(#lg)"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>RockWeather</strong>
+          <small>Live Weather. Anywhere. Anytime.</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="Primary navigation">
+        <button class="nav-close" id="navClose" aria-label="Close menu">&times;</button>
+        <div class="nav-drawer-actions">
+          <button class="nav-drawer-btn" id="drawerSearchBtn" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            Search
+          </button>
+          <button class="nav-drawer-btn" id="drawerLocationBtn" type="button">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><circle cx="12" cy="12" r="3"/></svg>
+            Use My Location
+          </button>
+        </div>
+        <ul class="nav-list">
+          <li><a href="#home" class="nav-link active">Home</a></li>
+          <li><a href="#current-weather" class="nav-link">Weather</a></li>
+          <li><a href="#hourly" class="nav-link">Forecast</a></li>
+          <li><a href="#favorites" class="nav-link">Favorites</a></li>
+          <li><a href="#about" class="nav-link">About</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="headerSearchBtn" aria-label="Search location">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <button class="icon-btn" id="headerLocationBtn" aria-label="Use my current location">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <div class="unit-toggle" role="group" aria-label="Temperature unit">
+          <button id="unitC" class="unit-btn active" aria-pressed="true">°C</button>
+          <button id="unitF" class="unit-btn" aria-pressed="false">°F</button>
+        </div>
+        <button class="icon-btn theme-toggle" id="themeToggle" aria-label="Switch to light mode">
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+        <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======= Mobile search drawer ======= -->
+  <div class="search-overlay" id="searchOverlay" aria-hidden="true">
+    <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search for a location">
+      <div class="search-panel-head">
+        <h3>Search location</h3>
+        <button class="icon-btn" id="searchClose" aria-label="Close search">&times;</button>
+      </div>
+      <form id="mobileSearchForm" class="search-form" novalidate>
+        <input type="text" class="search-input" id="mobileSearchInput" placeholder="Search city or location..." autocomplete="off" />
+        <button type="submit" class="btn btn-primary">Search</button>
+      </form>
+    </div>
+  </div>
+
+  <main id="main">
+    <!-- ======= Hero / Search ======= -->
+    <section class="hero" id="home">
+      <div class="container hero-inner">
+        <p class="hero-eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Live Weather Data</p>
+        <h1 class="hero-title">Know Your Weather.<br /><span class="hero-gradient">Plan Your Day.</span></h1>
+        <p class="hero-subtitle">Get accurate live weather conditions and forecasts for locations around the world.</p>
+        <form class="search-form hero-search" id="searchForm" novalidate>
+          <div class="search-field">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="text" class="search-input" id="searchInput" placeholder="Search city or location..." autocomplete="off" aria-label="Search city or location" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-search">Search</button>
+          <button type="button" class="btn btn-outline btn-locate" id="locateBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><circle cx="12" cy="12" r="3"/></svg>
+            Use My Location
+          </button>
+        </form>
+        <p class="hero-hint" id="heroHint">Try: Dhaka, London, Tokyo, New York</p>
+      </div>
+    </section>
+
+    <!-- ======= Current Weather ======= -->
+    <section class="section current-section" id="current-weather">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-tag">Current Conditions</p>
+            <h2 class="section-title" id="currentSectionTitle">Now in <span id="currentLocationName">Dhaka, BD</span></h2>
+          </div>
+          <button class="btn btn-ghost btn-refresh" id="refreshBtn" aria-label="Refresh weather data">
+            <svg class="refresh-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg>
+            Refresh Weather
+          </button>
+        </div>
+
+        <!-- Skeleton loading -->
+        <div class="card current-card skeleton-card" id="currentSkeleton">
+          <div class="skeleton-row">
+            <div class="skeleton skeleton-lg"></div>
+            <div class="skeleton skeleton-xl"></div>
+          </div>
+          <div class="skeleton skeleton-md"></div>
+          <div class="skeleton skeleton-sm"></div>
+          <div class="skeleton skeleton-sm"></div>
+        </div>
+
+        <div class="card current-card glass" id="currentCard" hidden>
+          <div class="current-main">
+            <div class="current-temp-block">
+              <div class="current-icon-wrap" id="currentIconWrap" aria-hidden="true"></div>
+              <div class="current-temp" id="currentTemp">--°</div>
+              <p class="current-condition" id="currentCondition">Loading...</p>
+              <p class="current-feels" id="currentFeels">Feels like --°</p>
+            </div>
+            <div class="current-side">
+              <p class="current-highlow">
+                <span class="hl-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 17l4-4 4 4M8 7l4 4 4-4"/></svg><span id="currentHigh">--°</span> H</span>
+                <span class="hl-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l4 4 4-4M8 17l4-4 4 4"/></svg><span id="currentLow">--°</span> L</span>
+              </p>
+              <div class="current-meta">
+                <p><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3"/></svg><span id="currentDate">--</span></p>
+                <p><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 6v6l4 2"/></svg><span id="currentLocalTime">--</span></p>
+                <p class="last-updated"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg>Last updated: <span id="lastUpdated">--</span></p>
+              </div>
+              <div class="current-actions" id="currentActions">
+                <button class="btn btn-outline btn-sm" id="saveFavoriteBtn" type="button">
+                  <svg class="fav-star" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                  <span>Save Location</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= Weather Statistics ======= -->
+    <section class="section" id="stats">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-tag">Snapshot</p>
+            <h2 class="section-title">Weather Statistics</h2>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+          <!-- Skeleton -->
+          <div class="stat-card skeleton-card"><div class="skeleton skeleton-stat-icon"></div><div class="skeleton skeleton-num"></div><div class="skeleton skeleton-label"></div></div>
+          <div class="stat-card skeleton-card"><div class="skeleton skeleton-stat-icon"></div><div class="skeleton skeleton-num"></div><div class="skeleton skeleton-label"></div></div>
+          <div class="stat-card skeleton-card"><div class="skeleton skeleton-stat-icon"></div><div class="skeleton skeleton-num"></div><div class="skeleton skeleton-label"></div></div>
+          <div class="stat-card skeleton-card"><div class="skeleton skeleton-stat-icon"></div><div class="skeleton skeleton-num"></div><div class="skeleton skeleton-label"></div></div>
+          <div class="stat-card skeleton-card"><div class="skeleton skeleton-stat-icon"></div><div class="skeleton skeleton-num"></div><div class="skeleton skeleton-label"></div></div>
+          <div class="stat-card skeleton-card"><div class="skeleton skeleton-stat-icon"></div><div class="skeleton skeleton-num"></div><div class="skeleton skeleton-label"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= Hourly Forecast ======= -->
+    <section class="section" id="hourly">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-tag">Up Next</p>
+            <h2 class="section-title">Hourly Forecast</h2>
+          </div>
+        </div>
+        <div class="hourly-scroll" id="hourlyScroll" role="list" aria-label="Hourly forecast">
+          <div class="hourly-card skeleton-card" role="listitem"><div class="skeleton skeleton-sm"></div><div class="skeleton skeleton-icon"></div><div class="skeleton skeleton-num"></div><div class="skeleton skeleton-label"></div></div>
+          <div class="hourly-card skeleton-card" role="listitem"><div class="skeleton skeleton-sm"></div><div class="skeleton skeleton-icon"></div><div class="skeleton skeleton-num"></div><div class="skeleton skeleton-label"></div></div>
+          <div class="hourly-card skeleton-card" role="listitem"><div class="skeleton skeleton-sm"></div><div class="skeleton skeleton-icon"></div><div class="skeleton skeleton-num"></div><div class="skeleton skeleton-label"></div></div>
+          <div class="hourly-card skeleton-card" role="listitem"><div class="skeleton skeleton-sm"></div><div class="skeleton skeleton-icon"></div><div class="skeleton skeleton-num"></div><div class="skeleton skeleton-label"></div></div>
+          <div class="hourly-card skeleton-card" role="listitem"><div class="skeleton skeleton-sm"></div><div class="skeleton skeleton-icon"></div><div class="skeleton skeleton-num"></div><div class="skeleton skeleton-label"></div></div>
+          <div class="hourly-card skeleton-card" role="listitem"><div class="skeleton skeleton-sm"></div><div class="skeleton skeleton-icon"></div><div class="skeleton skeleton-num"></div><div class="skeleton skeleton-label"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= 5-Day Forecast ======= -->
+    <section class="section" id="daily">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-tag">Long Range</p>
+            <h2 class="section-title">5-Day Forecast</h2>
+          </div>
+        </div>
+        <div class="daily-grid" id="dailyGrid">
+          <div class="daily-card skeleton-card"><div class="skeleton skeleton-label"></div><div class="skeleton skeleton-icon"></div><div class="skeleton skeleton-sm"></div><div class="skeleton skeleton-num"></div></div>
+          <div class="daily-card skeleton-card"><div class="skeleton skeleton-label"></div><div class="skeleton skeleton-icon"></div><div class="skeleton skeleton-sm"></div><div class="skeleton skeleton-num"></div></div>
+          <div class="daily-card skeleton-card"><div class="skeleton skeleton-label"></div><div class="skeleton skeleton-icon"></div><div class="skeleton skeleton-sm"></div><div class="skeleton skeleton-num"></div></div>
+          <div class="daily-card skeleton-card"><div class="skeleton skeleton-label"></div><div class="skeleton skeleton-icon"></div><div class="skeleton skeleton-sm"></div><div class="skeleton skeleton-num"></div></div>
+          <div class="daily-card skeleton-card"><div class="skeleton skeleton-label"></div><div class="skeleton skeleton-icon"></div><div class="skeleton skeleton-sm"></div><div class="skeleton skeleton-num"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= Sunrise / Sunset ======= -->
+    <section class="section" id="suncycle">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-tag">Day Cycle</p>
+            <h2 class="section-title">Sunrise &amp; Sunset</h2>
+          </div>
+        </div>
+        <div class="card glass sun-card">
+          <div class="sun-track" id="sunTrack" aria-hidden="true">
+            <div class="sun-arc"></div>
+            <div class="sun-orb" id="sunOrb">
+              <span class="sun-glow"></span>
+            </div>
+            <span class="sun-mark sun-rise-mark">Sunrise</span>
+            <span class="sun-mark sun-set-mark">Sunset</span>
+          </div>
+          <div class="sun-times">
+            <div class="sun-time">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M17 18a5 5 0 0 0-10 0M12 2v4M4.9 10.9l2.8 2.8M2 18h4M18 18h4M16.3 13.7l2.8-2.8"/></svg>
+              <div><small>Sunrise</small><strong id="sunriseTime">--</strong></div>
+            </div>
+            <div class="sun-time">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M17 18a5 5 0 0 0-10 0M2 6h4M16.3 3.7l2.8 2.8M22 6h-4M12 6v4M12 2v2"/></svg>
+              <div><small>Sunset</small><strong id="sunsetTime">--</strong></div>
+            </div>
+            <div class="sun-time">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 6v6l4 2"/></svg>
+              <div><small>Daylight</small><strong id="daylightTime">--</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= More Weather Details ======= -->
+    <section class="section" id="details">
+      <div class="container">
+        <div class="card glass details-card">
+          <button class="details-toggle" id="detailsToggle" aria-expanded="false" aria-controls="detailsPanel">
+            <span class="details-toggle-head">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5M12 16h.01"/></svg>
+              <span>More Weather Details</span>
+            </span>
+            <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="details-panel" id="detailsPanel" hidden>
+            <div class="details-grid" id="detailsGrid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= Destination Photos ======= -->
+    <section class="section" id="destination-photos">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-tag">Explore</p>
+            <h2 class="section-title" id="destTitle">Photos of <span id="destLocationName">Dhaka</span></h2>
+          </div>
+        </div>
+        <div class="dest-grid" id="destinationImages" role="list" aria-label="Destination photos">
+          <div class="dest-img skeleton-card"><div class="skeleton skeleton-xl"></div></div>
+          <div class="dest-img skeleton-card"><div class="skeleton skeleton-xl"></div></div>
+          <div class="dest-img skeleton-card"><div class="skeleton skeleton-xl"></div></div>
+          <div class="dest-img skeleton-card"><div class="skeleton skeleton-xl"></div></div>
+          <div class="dest-img skeleton-card"><div class="skeleton skeleton-xl"></div></div>
+          <div class="dest-img skeleton-card"><div class="skeleton skeleton-xl"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======= Favorites ======= -->
+    <section class="section" id="favorites">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-tag">Saved Places</p>
+            <h2 class="section-title">Favorite Locations</h2>
+          </div>
+        </div>
+        <p class="section-desc">Quick access to the places you care about. Favorites are stored locally in your browser.</p>
+
+        <div class="fav-empty" id="favEmpty">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <p>No favorites yet. Search a city and tap “Save” to pin it here.</p>
+        </div>
+
+        <div class="fav-grid" id="favGrid"></div>
+      </div>
+    </section>
+
+    <!-- ======= About ======= -->
+    <section class="section" id="about">
+      <div class="container">
+        <div class="about-inner">
+          <div class="about-copy">
+            <p class="section-tag">About RockWeather</p>
+            <h2 class="section-title">Weather Intelligence, Simplified.</h2>
+            <p class="about-desc">RockWeather gives you a clean and intuitive way to monitor live weather conditions and forecasts wherever you are.</p>
+            <ul class="about-features">
+              <li><span class="feature-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M21 3v6h-6"/></svg></span>Live Weather</li>
+              <li><span class="feature-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>Global Search</li>
+              <li><span class="feature-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/><circle cx="12" cy="12" r="3"/></svg></span>Location Detection</li>
+              <li><span class="feature-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 3"/></svg></span>Hourly Forecast</li>
+              <li><span class="feature-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span>5-Day Forecast</li>
+              <li><span class="feature-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span>Favorites</li>
+              <li><span class="feature-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>Responsive Design</li>
+            </ul>
+          </div>
+          <div class="about-card glass">
+            <div class="about-card-sun" aria-hidden="true">
+              <span class="mini-sun"></span>
+              <span class="mini-cloud mini-cloud-a"></span>
+              <span class="mini-cloud mini-cloud-b"></span>
+            </div>
+            <h3>Built on OpenWeather</h3>
+            <p>Real-time data powered by the OpenWeather API — current conditions, 3-hour steps and 5-day outlooks, delivered in metric units by default.</p>
+            <div class="about-temp">28<span>°C</span></div>
+            <p class="about-tagline">Live Weather. Anywhere. Anytime.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======= Footer ======= -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="30" height="30" role="img" aria-label="RockWeather cloud logo">
+            <circle cx="41" cy="23" r="10" fill="#ffd66b"/>
+            <path d="M13 42c0-6.5 5.5-11.5 12-11.5 3 0 5.8 1.1 8 3 2.4-1.4 5.1-2.1 7.9-2.1 7.5 0 13 6 13 13.6v1H13v-4z" fill="#7fd6ff"/>
+          </svg>
+        </span>
+        <div class="footer-brand-text">
+          <strong>RockWeather</strong>
+          <small>Live Weather. Anywhere. Anytime.</small>
+        </div>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#current-weather">Weather</a></li>
+          <li><a href="#hourly">Forecast</a></li>
+          <li><a href="#favorites">Favorites</a></li>
+          <li><a href="#about">About</a></li>
+        </ul>
+      </nav>
+      <div class="footer-meta">
+        <p>Weather data powered by <a href="https://openweathermap.org/" target="_blank" rel="noopener noreferrer">OpenWeather</a></p>
+      </div>
+      <p class="footer-copy">© 2026 RockWeather. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
